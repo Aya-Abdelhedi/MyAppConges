@@ -1,0 +1,110 @@
+.bienvenue{
+    background-color: rgba(50, 110, 241, 0.86);
+    padding: 30px;
+   border-radius: 12px;
+    transition: 0.3s;
+   margin-top: 60px;
+    display: flex;
+   justify-content: space-between; 
+    align-items: center;
+   
+}
+.bienvenue h2 {
+    color: aliceblue;
+     font-size: 32px;
+    font-weight: 700;
+    
+    
+    
+}
+.text {
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+
+.text p {
+    margin: 5px 0 0 0;
+     font-size: 18px;
+
+    color: aliceblue;
+}
+.bienvenue img {
+     width: 160px;
+    height: 160px;
+   
+}
+#donutChart {
+    max-width: 450px;
+    margin: 0 auto;
+    display: block;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+
+#chatbot-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+#chatbot-btn {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: white;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#chat-box {
+    display: none;
+    width: 320px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+}
+
+#chat-box h6 {
+    margin-bottom: 12px;
+}
+
+#messages {
+    height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+#chat-input-zone {
+    display: flex;
+    gap: 8px;
+}
+
+#input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+#send-btn {
+    padding: 8px 12px;
+    background: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}

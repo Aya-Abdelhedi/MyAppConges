@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+  {% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+    <link rel="stylesheet" href="{% static 'css/calendrier.css' %}">
+  {% endblock %}
+
+   {% block content %}
+
+      <div class="calendar-page">
+    <h2 class="calendar-title">Calendrier global</h2>
+
+    <div class="calendar-filters">
+        <div class="filter-box">
+            <label for="viewSelect">Type d'affichage</label>
+            <select id="viewSelect">
+                <option value="dayGridMonth">Mois</option>
+                <option value="timeGridWeek">Semaine</option>
+                <option value="timeGridDay">Jour</option>
+            </select>
+        </div>
+
+        <div class="filter-box">
+            <label for="serviceSelect">Service</label>
+            <select id="serviceSelect">
+                <option value="">Tous</option>
+                <option value="MOA Banque de detail">MOA Banque de detail</option>
+                <option value="MOA International">MOA International</option>
+                <option value="MOA Risque">MOA Risque</option>
+                <option value="MOA Moyen de paiement">MOA Moyen de paiement</option>
+                <option value="MOA Comptabilité">MOA Comptabilité</option>
+                <option value="DATA">DATA</option>
+                <option value="RH">RH</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="calendar-card">
+        <div id="calendar"></div>
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const calendarEl = document.getElementById("calendar");
+    const viewSelect = document.getElementById("viewSelect");
+    const serviceSelect = document.getElementById("serviceSelect");
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: "dayGridMonth",
+        locale: "fr",
+        events: function(fetchInfo, successCallback, failureCallback) {
+            const service = serviceSelect.value;
+
+            fetch(`/events_toutesdemandes/?service=${service}`)
+                .then(response => response.json())
+                .then(data => successCallback(data))
+                .catch(error => failureCallback(error));
+        }
+    });
+
+    calendar.render();
+
+    viewSelect.addEventListener("change", function () {
+        calendar.changeView(this.value);
+    });
+    serviceSelect.addEventListener("change", function () {
+        calendar.refetchEvents();
+    });
+});
+    </script>
+   {% endblock %}

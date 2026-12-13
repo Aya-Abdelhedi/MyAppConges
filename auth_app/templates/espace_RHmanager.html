@@ -1,0 +1,324 @@
+
+def supp_modif_demande(request, id, action=None):
+    demande =DemandeConge.objects.get(id=id)
+
+
+    if request.method == 'POST':
+        if action == 'modifier':
+            form = DemandeCongeForm(request.POST or None, request.FILES or None, instance=demande)
+            form.instance.employe = request.user
+
+            if form.is_valid():
+                  demande = form.save(commit=False)
+                  demande.nbre_jour = (demande.date_fin - demande.date_debut).days + 1
+
+                
+                  if demande.type_conges.nom == "Annuel":
+                    solde_actuel = request.user.profile.solde_conges
+                    date_creation = timezone.localdate()
+                    date_debut = demande.date_debut
+
+                    mois_restants = 12 - date_debut.month + 1
+
+                    mois_ecart = (
+                        (date_debut.year - date_creation.year) * 12
+                        + (date_debut.month - date_creation.month)
+                    )
+
+                    total = solde_actuel + ((mois_restants + mois_ecart) * TAUX)
+
+                    if total >= demande.nbre_jour:
+                        demande.solde_actuel = solde_actuel
+                        demande.statut = "En attente de validation"
+                        demande.save()
+                        messages.success(request, "Votre demande a été modifiée avec succès")
+
+                        if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
+                           return JsonResponse({
+                        'success': True,
+                        'redirect_url': redirect('historique_demande').url
+                        })
+
+                        return redirect('historique_demande')
+
+                    else:
+                        retard = demande.nbre_jour - total
+
+                        if retard <= MAX_RETARD:
+                            demande.solde_actuel = solde_actuel
+                            demande.statut = "En attente de validation (dérogation)"
+                           
+                        else:
+                            messages.error(request, "Solde insuffisant même avec dérogation")
+                            form = DemandeCongeForm(instance=demande)
+
+                            return render(request, 'modif_supp_demande.html', {
+        'form': form,
+        'demande': demande,
+        'action': action
+    })
+               
+                  else:
+                   
+                    demande.solde_actuel = request.user.profile.solde_conges
+                    demande.statut = "En attente de validation"
+
+                  demande.save()
+
+                  messages.success(request, "Votre demande a été modifiée avec succès")
+
+                  if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
+                      return JsonResponse({
+                        'success': True,
+                        'redirect_url': redirect('historique_demande').url
+                    })
+
+                  return redirect('historique_demande')
+
+            html = render_to_string(
+                'modif_supp_demande.html',
+                {
+                    'form': form,
+                    'demande': demande,
+                    'action': action
+                },
+                request=request
+            )
+
+            if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'html': html
+                })
+
+            return render(request, 'modif_supp_demande.html', {
+                'form': form,
+                'demande': demande,
+                'action': action
+            })
+
+        elif action == 'supprimer'and (demande.statut =="En attente de validation" or demande.statut =="En attente de validation (dérogation)"):
+            demande.statut = "Demande annulée" 
+            demande.save()
+            messages.success(request, "Votre demande a été annulée avec succès.")
+
+            if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'redirect_url': redirect('historique_demande').url
+                })
+
+            return redirect('historique_demande')
+
+    form = DemandeCongeForm(instance=demande) if action == 'modifier' else None
+    return render(request, 'modif_supp_demande.html', {
+        'demande': demande,
+        'form': form,
+        'action': action
+    })
+
+    html
+    {% extends "base.html" %}
+{% load static %}
+
+ {% block head %}
+ <link rel="stylesheet" href="{% static 'css/historique_demande.css' %}?v={{ timestamp }}">
+   <link rel="stylesheet" href="{% static 'css/modal.css' %}?v={{ timestamp }}">
+
+
+
+ {% endblock %}
+{% block content %}
+ {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<h2>Mes demandes </h2>
+
+ <table border="1">
+    <tr>
+        <th>N°</th>
+        <th>Date de début</th>
+        <th>Date de fin</th>
+        <th>Nombre de jours</th>
+        <th>type</th>
+        <th>Statut</th>
+        <th>Date de dépôt</th>
+        <th>Pièce jointe</th>
+
+        <th colspan="2">Actions</th>
+        
+
+    </tr>
+    {% for num,d in demandes %}
+    <tr>
+        <td>{{ forloop.revcounter }}</td>
+        <td> {{d.date_debut|date:"d/m/Y "}}{{ d.session_debut }}</td>
+        <td>{{d.date_fin|date:"d/m/Y "}}{{ d.session_fin }}</td>
+        <td>{{d.nbre_jour|floatformat:"g"}}</td>
+        <td>{{d.type_conges}}</td>
+        
+        <td>
+           <span class="statut 
+               {% if d.statut == 'En attente de validation' %} attente
+               {% elif d.statut == 'En cours de validation' %} encours
+               {% elif d.statut == 'Approuvée par le manager' %} approuvema
+               {% elif d.statut == 'Approuvée' %} approuve
+               {% elif d.statut == 'Rejetée' %} rejete
+               {% elif d.statut == 'Demande annulée' %} annuler
+               {% elif d.statut == 'En attente de validation (dérogation)' %} attente
+               {% endif %}">
+              {{ d.statut }}
+           </span>
+         </td>
+         <td>{{ d.date_creation|date:"d/m/Y H:i" }}</td>
+         <td>
+             {% if d.piece_jointe %}
+                 <a href="{{ d.piece_jointe.url }}" target="_blank">Voir pièce jointe</a>
+             {% else %}
+                Pas de fichier
+             {% endif %}
+         </td>
+          <td>
+          {% if d.statut == 'En attente de validation' or d.statut == 'En attente de validation (dérogation)' %}
+         <a onclick="ouvrirModal('{{ d.id }}','modifier')"  class="btn-icon" >
+            <img src="{% static 'images/modifier1.png' %}" alt="modifier">
+         </a>
+
+          <a onclick="ouvrirModal('{{ d.id }}','supprimer')"  class="btn-icon">
+            <img src="{% static 'images/delete.png' %}" alt="supprimer">
+          </a>
+          
+
+           {% endif %}
+         </td>
+       
+           <td>
+             <a onclick="ouvrirModal('{{ d.id }}')" class="btn-icon">
+                  <img src="{% static 'images/detail.png' %}" alt="Voir détails">
+             </a>
+           </td>
+    </tr>
+  {% empty %}
+        
+      <tr>
+           <td colspan="12" style="text-align:center">Aucune demande trouvée.</td>
+    </tr>
+  {% endfor %}
+ </table>
+ 
+<div id="modal" >
+    
+    <span class="closeBtn" onclick="fermerModal()" style="cursor:pointer;">X</span>
+    
+    <div id="contenuModal">
+       <div class="info_demande"></div>
+    </div>
+
+</div>
+
+ 
+
+<script>
+function ouvrirModal(id, action = null) {
+    let url = `/supp_modif_demande/${id}/`;
+    if (action) url += action + '/';
+
+    fetch(url, {
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById("contenuModal").innerHTML = data;
+        document.getElementById("modal").style.display = "block";
+     const dateDebut = document.getElementById('date_debut');
+const dateFin = document.getElementById('date_fin');
+const nombreJours = document.getElementById('nombre_jours');
+const sessionDebut = document.getElementById('session_debut');
+const sessionFin = document.getElementById('session_fin');
+
+function calculerJours() {
+    if(dateDebut.value && dateFin.value) {
+        const debut = new Date(dateDebut.value);
+        const fin = new Date(dateFin.value);
+
+        
+        const diffTime = fin - debut;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        let total = diffDays;
+
+            if (sessionDebut.value === "apres_midi") total -= 0.5;
+            if (sessionFin.value === "matin") total -= 0.5;
+
+            if (debut.getTime() === fin.getTime()) {
+                if (sessionDebut.value === "apres_midi" && sessionFin.value === "matin") {
+                  
+                    nombreJours.value = 0;
+                    return;
+                }
+            }
+        nombreJours.value = total > 0 ? total : 0;
+    }
+}
+
+dateDebut.addEventListener('change', calculerJours);
+dateFin.addEventListener('change', calculerJours);
+sessionDebut.addEventListener('change', calculerJours);
+sessionFin.addEventListener('change', calculerJours);
+        
+    });
+}
+
+function fermerModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+document.addEventListener("submit", function (e) {
+    const form = e.target;
+
+    if (form.id !== "form-demande") return;
+
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+        method: "POST",
+        body: formData,
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    })
+    .then(async response => {
+        const contentType = response.headers.get("content-type") || "";
+
+        if (contentType.includes("application/json")) {
+            return response.json();
+        }
+
+        const text = await response.text();
+        return {
+            success: false,
+            html: text
+        };
+    })
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect_url;
+        } else {
+            document.getElementById("contenuModal").innerHTML = data.html;
+            document.getElementById("modal").style.display = "block";
+        }
+    })
+    .catch(error => {
+        console.error("Erreur :", error);
+    });
+});
+</script>
+ 
+{% endblock %}

@@ -1,0 +1,157 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Connexion - MyAppConges</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style_connexion.css' %}?v=10">
+</head>
+
+<body>
+
+    <!-- Message de déconnexion -->
+    {% for message in messages %}
+        {% if "logout" in message.tags %}
+            <div class="logout-message">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <div class="no-sidebar">
+
+        <div class="login-card">
+
+            <!-- =====================
+                 PANNEAU GAUCHE
+            ====================== -->
+            <div class="left-panel">
+
+                <div class="brand">
+
+                    <!-- Logo de l'application -->
+                    <img src="{% static 'images/logo_blanc.jpeg' %}"
+                         alt="MyAppConges">
+
+                    <h1>MyAppConges</h1>
+
+                    <p>Leave Management System</p>
+
+                </div>
+
+                <div class="welcome-text">
+
+                    <h2>
+                        Gérez vos congés<br>
+                        en toute simplicité
+                    </h2>
+
+                </div>
+
+                <div class="features">
+
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Demandes rapides</span>
+                    </div>
+
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Suivi en temps réel</span>
+                    </div>
+
+                    <div class="feature">
+                        <span class="feature-icon">✓</span>
+                        <span>Validation facilitée</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =====================
+                 PANNEAU DROIT
+            ====================== -->
+            <div class="right-panel">
+
+                <div class="form-heading">
+
+                    <h2>Bienvenue !</h2>
+
+                    <div class="heading-line"></div>
+
+                    <p>
+                        Connectez-vous à votre espace MyAppConges
+                    </p>
+
+                </div>
+
+                <!-- Messages Django -->
+                {% for message in messages %}
+                    {% if "logout" not in message.tags %}
+                        <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Avatar -->
+                <div class="avatar">
+                    <img src="{% static 'images/utilisateur.jpeg' %}"
+                         alt="Utilisateur">
+                </div>
+
+                <!-- Formulaire de connexion -->
+                <form method="POST" class="login-form">
+
+                    {% csrf_token %}
+
+                    <div class="input-group">
+
+                        <img class="input-icon"
+                             src="{% static 'images/utilisateur.jpeg' %}"
+                             alt="">
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Entrez votre adresse e-mail"
+                            required>
+                    </div>
+
+                    <div class="input-group">
+
+                        <img class="input-icon"
+                             src="{% static 'images/password.jpeg' %}"
+                             alt="">
+
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Entrez votre mot de passe"
+                            required>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Se connecter
+                    </button>
+
+                </form>
+
+                <div class="footer-text">
+                    MyAppConges · Leave Management System
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

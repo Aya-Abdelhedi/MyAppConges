@@ -1,0 +1,137 @@
+{% load static %}
+
+<header>
+    <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+    <span class="page-title">
+        {% if request.resolver_match.url_name == 'espace_manager' %}Tableau de bord
+        {% elif request.resolver_match.url_name == 'voir_planning_manager' %}Calendrier de mon équipe
+        {% elif request.resolver_match.url_name == 'Liste_demandes' %}Demandes à valider
+        {% elif request.resolver_match.url_name == 'espace_employe' %}Accueil
+        {% elif request.resolver_match.url_name == 'voir_planning' %}Mon calendrier
+        {% elif request.resolver_match.url_name == 'historique_demande' %}Mes demandes
+        {% elif request.resolver_match.url_name == 'demande_conge' %}Nouvelle demande
+        {% endif %}
+    </span>
+
+    <div class="header-right">
+
+        <!-- Switcher espace manager/employe -->
+        <div class="options">
+            <a href="#" class="demande_btn">
+                {% if request.session.espace == "manager" %}Manager ⏷
+                {% elif request.session.espace == "employe" %}Personnel ⏷
+                {% else %}Espace ⏷{% endif %}
+            </a>
+            <div class="demande_contenu">
+                <a href="{% url 'espace_manager' %}">Manager</a>
+                <a href="{% url 'espace_employe' %}">Personnel</a>
+            </div>
+        </div>
+
+        <div class="notif-container">
+            {% if request.session.espace == "manager" %}
+                <a href="{% url 'Liste_demandes' %}" id="notif-link">
+            {% else %}
+                <a href="{% url 'historique_demande' %}" id="notif-link">
+            {% endif %}
+                <img src="{% static 'images/notification.png' %}" alt="notification" class="notif-img">
+                <span id="notif-badge" class="notif-badge" style="display:none;">0</span>
+            </a>
+        </div>
+
+        <a href="{% url 'profil' %}" class="icon-link">
+            <img src="{% static 'images/people.png' %}" alt="profil">
+        </a>
+        <a href="{% url 'deconnexion' %}" class="icon-link">
+            <img src="{% static 'images/quit.png' %}" alt="quitter">
+        </a>
+
+    </div>
+</header>
+
+<div class="sidebar" id="sidebar">
+    <div class="logo">
+        <img src="{% static 'images/logo.png' %}" alt="MyBiat_it"/>
+        <span>MyAppConges</span>
+    </div>
+
+    {% if request.session.espace == "manager" %}
+
+        <a href="{% url 'espace_manager' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'espace_manager' %}active{% endif %}">
+            <img src="{% static 'images/dash.png' %}" alt="dash"/>
+            <span>Tableau de bord</span>
+        </a>
+
+        <a href="{% url 'voir_planning_manager' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'voir_planning_manager' %}active{% endif %}">
+            <img src="{% static 'images/calendar.png' %}" alt="calendar"/>
+            <span>Calendrier de mon équipe</span>
+        </a>
+
+        <a href="{% url 'Liste_demandes' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'Liste_demandes' %}active{% endif %}">
+            <img src="{% static 'images/demandes.png' %}" alt="demandes"/>
+            <span>Demandes à valider</span>
+        </a>
+
+    {% elif request.session.espace == "employe" %}
+
+        <a href="{% url 'espace_employe' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'espace_employe' %}active{% endif %}">
+            <img src="{% static 'images/dash.png' %}" alt="dash"/>
+            <span>Accueil</span>
+        </a>
+
+        <a href="{% url 'voir_planning' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'voir_planning' %}active{% endif %}">
+            <img src="{% static 'images/calendar.png' %}" alt="calendar"/>
+            <span>Mon calendrier</span>
+        </a>
+
+        <a href="{% url 'historique_demande' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'historique_demande' %}active{% endif %}">
+            <img src="{% static 'images/demandes.png' %}" alt="demandes"/>
+            <span>Mes demandes</span>
+        </a>
+
+        <a href="{% url 'demande_conge' %}"
+           class="nav-item {% if request.resolver_match.url_name == 'demande_conge' %}active{% endif %}">
+            <img src="{% static 'images/plus.png' %}" alt="plus"/>
+            <span>Nouvelle demande</span>
+        </a>
+
+    {% endif %}
+
+</div>
+
+<script>
+function toggleSidebar() {
+    document.body.classList.toggle('sidebar-collapsed');
+    document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function NotificationCount() {
+    fetch("{% url 'notifications' %}")
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.getElementById("notif-badge");
+            if (data.count > 0) {
+                badge.textContent = data.count;
+                badge.style.display = "inline-block";
+            } else {
+                badge.style.display = "none";
+            }
+        })
+        .catch(error => console.error("Erreur notifications :", error));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    NotificationCount();
+    setInterval(NotificationCount, 5000);
+
+    document.getElementById("notif-link").addEventListener("click", function () {
+        fetch("{% url 'notif_vues' %}");
+    });
+});
+</script>

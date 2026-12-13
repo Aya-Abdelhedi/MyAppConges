@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/header_admin.css' %}">
+    <title>gestion_conges</title>
+    
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    {% if user.is_authenticated and user.profile.role %}
+        {% if user.profile.role == "RH" %}
+            {% include "headerRH.html" %}
+        {% elif user.profile.role == "manager" %}
+            {% include "header_manager.html" %}
+        {% elif user.profile.role == "employe" %}
+            {% include "header_employe.html" %}
+        {% elif user.profile.role == "managerRH" %}
+            {% include "header_RHmanager.html" %}
+        {% endif %}
+    {% endif %}
+
+    <div class="page-wrapper">
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% include "footer.html" %}
+
+</body>
+</html>

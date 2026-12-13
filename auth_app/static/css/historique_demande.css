@@ -1,0 +1,213 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #d9e6f4;
+    margin: 0;
+    padding: 0;
+}
+h2 {
+     background-color:  #004aad; 
+    color: white;  
+    text-align: center;
+    
+    font-size: 32px;
+    margin-bottom: 30px;
+    font-weight: 700;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    text-align: left;
+}
+
+th, td {
+    padding: 9px 11px;
+    border-bottom: 1px solid #ddd;
+}
+
+
+th {
+    background-color: #004aad; 
+    color: #ffffff; 
+    font-weight: 600;
+    text-transform: uppercase;
+    text-align: center;
+   padding: 4px 4px;
+    line-height: 1.2;
+
+}
+
+tr:nth-child(even) {
+    background-color: #fffdfd; 
+}
+tr:nth-child(odd) {
+    background-color: #bad0fd; 
+}
+
+tr:hover {
+    background-color: #bbbbbb; 
+    cursor: pointer;
+}
+
+td {
+    color: #333333; 
+}
+
+.statut {
+   display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    color: white;
+    white-space: nowrap;
+    width: fit-content;
+}
+.attente {
+    background-color:  #FFC107;;
+}
+.encours {
+    background-color: blue;
+}
+.approuvema {
+   background-color: purple;
+}
+ .approuve {
+    background-color: green;
+}
+.rejete {
+    background-color: red;
+}
+
+.annuler {
+    background-color: rgb(236, 110, 7);
+}
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+        margin: 20px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    th, td {
+        font-size: 14px;
+        padding: 10px;
+    }
+}
+.btn-icon img {
+    width: 24px;          
+    height: 24px;
+    margin: 0 5px;        
+    cursor: pointer;      
+    transition: transform 0.2s, opacity 0.2s;  
+    vertical-align: middle; 
+}
+
+
+.btn-icon img:hover {
+    transform: scale(1.2); 
+    opacity: 0.8;           
+}
+
+
+.btn-icon {
+    display: inline-block;
+    padding: 3px;
+    border-radius: 4px; 
+}
+
+.btn-icon:hover {
+    background-color: #f0f0f0; 
+}
+td:has(.btn-icon) {
+    white-space: nowrap;
+}
+
+
+
+
+form button[type="submit"] {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #a6c5ee, #d0d3d8); 
+    color: #070707;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 10px;
+    
+}
+form button[type="submit"]:hover {
+    background: linear-gradient(135deg, #8fb1e0, #c0c3c8);
+}
+
+
+form button[type="button"] {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #a6c5ee, #d0d3d8); 
+    color: #070707;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 10px;
+    
+}
+form button[type="button"]:hover {
+    background: linear-gradient(135deg, #d0d3da, #bfc3cc);
+}
+
+.messages {
+    list-style: none;       
+    padding: 0;
+    margin: 10px 0;         
+    text-align: center;     
+}
+
+
+.messages li {
+    padding: 10px 15px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    font-weight: 500;
+    display: inline-block;  
+}
+
+.messages li.success {
+    background-color: #e6f4ea;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+
+
+.debut, .fin {
+  display: flex;
+  gap: 20px; 
+}
+.date {
+  display: flex;
+  flex-direction: column; 
+  margin-top: 10px; 
+  
+  width: 100%;
+  
+}
+.date_s {
+  
+  margin-top: 35px; 
+  
+}
+.solde{
+    width: 22%;
+}
+
+
+
+
+
+

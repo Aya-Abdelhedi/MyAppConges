@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/demandeconge.css' %}?v=2">
+{% endblock %}
+{% block content %}
+ 
+ <div class="container">
+    
+  
+ <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+   <h2>Demande de congé</h2>
+   {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+    {% if form.non_field_errors %}
+               <div style="color:red; font-weight:bold; margin-bottom:10px;">
+                  {% for error in form.non_field_errors %}
+                      <p>{{ error }}</p>
+                  {% endfor %}
+                </div>
+          {% endif %}
+          <div class="solde">
+            <label for="solde_actuel">Solde actuel</label>
+             {{ form.solde_actuel }}
+          </div>
+        
+           <div class="debut">
+              <div class="date">
+                <label for="date_debut ">Date de début</label>
+                {{ form.date_debut }}
+              </div>
+              <div class="date_s">
+               {{ form.session_debut }}
+              </div>
+            </div>
+
+          <div class="fin">
+            <div class="date">
+              <label for="date_fin">Date de fin</label>
+              {{ form.date_fin }}
+            </div>
+            <div class="date_s">
+               {{ form.session_fin }}
+            </div>
+          </div>
+        
+          <label for="nbre_jour">Nombre de jours demandé</label>
+          {{ form.nbre_jour }}
+
+          <label for="type_conges">Types de congés</label>
+          {{ form.type_conges }}
+
+           <label for="commentaire">Commentaire</label>
+          {{ form.commentaire }}
+
+
+          <label for="piece_jointe">Pièce jointe</label>
+          <input type="file" name="piece_jointe" class="file-input">
+
+         <div class="form-buttons">
+           <button type="submit">Envoyer la Demande</button>
+           <a href="{% url 'espace_employe' %}" class="btn_annuler">Annuler</a>
+         </div>
+
+ </form>
+ </div>
+ <script>
+    const dateDebut = document.getElementById('date_debut');
+    const dateFin = document.getElementById('date_fin');
+    const nombreJours = document.getElementById('nombre_jours');
+    const sessionDebut = document.getElementById('session_debut');
+    const sessionFin = document.getElementById('session_fin');
+
+    function calculerJours() {
+       if(dateDebut.value && dateFin.value) {
+          const debut = new Date(dateDebut.value);
+          const fin = new Date(dateFin.value);
+
+        
+          const diffTime = fin - debut;
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+          let total = diffDays;
+
+            if (sessionDebut.value === "apres_midi") total -= 0.5;
+            if (sessionFin.value === "matin") total -= 0.5;
+
+            if (debut.getTime() === fin.getTime()) {
+                if (sessionDebut.value === "apres_midi" && sessionFin.value === "matin") {
+                  
+                    nombreJours.value = 0;
+                    return;
+                }
+            }
+         nombreJours.value = total > 0 ? total : 0;
+       }
+     }
+
+     dateDebut.addEventListener('change', calculerJours);
+     dateFin.addEventListener('change', calculerJours);
+     sessionDebut.addEventListener('change', calculerJours);
+     sessionFin.addEventListener('change', calculerJours);
+
+
+  </script>
+{% endblock %}

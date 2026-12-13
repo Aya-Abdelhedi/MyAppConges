@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+ {% load static %}
+
+
+ {% block head %}
+   <link rel="stylesheet" href="{% static 'css/profil.css' %}?v={{ timestamp }}">
+
+ {% endblock %}
+
+{% block content %}
+
+<div class="user-box">
+    <div class="user-profil">
+        {{ profil.user.first_name|slice:":1" }}{{ profil.user.last_name|slice:":1" }}
+    </div>
+
+    <h2 class="user-name">{{ profil.user.last_name }} {{ profil.user.first_name }}</h2>
+    
+
+    <div class="user-info">
+        <div>
+             <span>Poste</span>
+            <h3>{{ profil.poste }}</h3>
+           
+        </div>
+        <div>
+            <span>Service</span>
+            <h3>{{ profil.service }}</h3>
+            
+        </div>
+       
+        <div>
+             <span>Manager</span>
+            <h3>
+
+             {% if profil.manager %}
+              {{ profil.manager.last_name }} {{ profil.manager.first_name }}
+             {% else %}
+              _
+             {% endif %}
+            </h3>
+           
+        </div>
+        
+    </div>
+    
+    
+    <p class="user-email"><span>Email</span> : {{ user.email }}</p>
+    
+</div>
+
+
+{% endblock %}

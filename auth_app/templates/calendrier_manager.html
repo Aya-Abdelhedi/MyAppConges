@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+  {% block head %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+    <link rel="stylesheet" href="{% static 'css/calendrier.css' %}">
+  {% endblock %}
+
+   {% block content %}
+
+       <div class="calendar-page">
+    <h2 class="calendar-title">Calendrier du service</h2>
+
+    <div class="calendar-filters">
+        <div class="filter-box">
+            <label for="viewSelect">Type d'affichage</label>
+            <select id="viewSelect">
+                <option value="dayGridMonth">Mois</option>
+                <option value="timeGridWeek">Semaine</option>
+                <option value="timeGridDay">Jour</option>
+            </select>
+        </div>
+
+        
+    </div>
+
+    <div class="calendar-card">
+        <div id="calendar"></div>
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const calendarEl = document.getElementById("calendar");
+    const viewSelect = document.getElementById("viewSelect");
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: "dayGridMonth",
+        locale: "fr",
+        events: "/events_demandesmanager/"
+    });
+
+    calendar.render();
+
+    viewSelect.addEventListener("change", function () {
+        calendar.changeView(this.value);
+    });
+});
+    </script>
+   {% endblock %}

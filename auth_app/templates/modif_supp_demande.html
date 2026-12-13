@@ -1,0 +1,124 @@
+{% load static %}
+
+{% if action == 'modifier' %}
+<div class="container">
+    <form id="form-demande" method="post" enctype="multipart/form-data" action="{% url 'supp_modif_demande' demande.id 'modifier' %}">
+        {% csrf_token %}
+        <h2>Modifier votre demande</h2>
+        {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+        {% if form.non_field_errors %}
+            <div style="color:red; font-weight:bold; margin-bottom:10px;">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="solde">
+         <label for="solde_actuel">Solde actuel</label>
+          {{ form.solde_actuel }}
+          {{ form.solde_actuel.errors }}
+        </div>
+         <div class="debut">
+            <div class="date">
+             <label for="date_debut">Date de début</label>
+             {{ form.date_debut }}
+            </div>
+             {{ form.date_debut.errors }}
+             <div class="date_s">
+               {{ form.session_debut }}
+             </div>
+         </div>
+        <div class="fin">
+            <div class="date">
+              <label for="date_fin">Date de fin</label>
+              {{ form.date_fin }}
+           </div>
+           {{ form.date_fin.errors }}
+           <div class="date_s">
+               {{ form.session_fin }}
+            </div>
+       </div> 
+       
+        <label for="nbre_jour">Nombre de jours demandé</label>
+        {{ form.nbre_jour }}
+        {{ form.nbre_jour.errors }}
+
+        <label for="type_conges">Types de congés</label>
+        {{ form.type_conges }}
+        {{ form.type_conges.errors }}
+
+         <div class="comment">
+         <label for="commentaire">Commentaire</label>
+          {{ form.commentaire }}
+          {{ form.commentaire.errors }}
+          </div>
+
+        <div class="file-field">
+            <label for="piece_jointe">Pièce jointe</label>
+            {{ form.piece_jointe }}
+            {{ form.piece_jointe.errors }}
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit">Mettre à jour</button>
+            <a href="{% url 'historique_demande' %}" class="btn_annuler">Annuler</a>
+        </div>
+    </form>
+</div>
+
+{% elif action == 'supprimer' %}
+<form id="form-demande" method="post" action="{% url 'supp_modif_demande' demande.id 'supprimer' %}">
+    {% csrf_token %}
+    <p>Voulez-vous vraiment annuler cette demande ?</p>
+    <button type="submit" class="reject">Confirmer</button>
+    <a href="javascript:void(0);" onclick="fermerModal()"><button type="button" class="cancel">Annuler</button></a>
+</form>
+
+{% else %}
+<div class="info_demande">
+     <div class="users-box">
+    <div class="user-demande">
+        {{ demande.employe.last_name|slice:":1" }}{{ demande.employe.first_name|slice:":1" }}
+    </div>
+    <p class="nom"><strong>{{ demande.employe.last_name }} {{ demande.employe.first_name }}</strong></p>
+     </div>
+    <div class="ligne">
+        <p class="date_debut"><strong>Date de début</strong>{{ demande.date_debut|date:"d/m/Y" }}</p>
+        <div class="jours-separator">
+          <span class="jours-label">{{demande.nbre_jour|floatformat:"g"}} jours</span>
+          <div class="jours-line"></div>
+        </div>        
+        <p class="date_fin"><strong>Date de fin</strong>{{ demande.date_fin|date:"d/m/Y" }}</p>
+    </div>
+
+    <p class="type"><strong>Type de congé</strong> <span class="type-valeur">{{ demande.type_conges }}</span></p>
+     
+     {% if demande.commentaire %}
+        <p><strong>Commentaire :</strong>  {{ demande.commentaire }} </p>
+    {% endif %} 
+    {% if demande.piece_jointe %}
+        <p><strong>Pièce jointe</strong> <a href="{{ demande.piece_jointe.url }}" target="_blank">Voir</a></p>
+    {% endif %}
+
+    <p class="statut">
+        <span class="statut-valeur 
+            {% if demande.statut == 'En attente de validation' %} attente
+            {% elif demande.statut == 'En cours de validation' %} encours
+            {% elif demande.statut == 'Approuvée par le manager' %} approuvema
+            {% elif demande.statut == 'Approuvée' %} approuve
+            {% elif demande.statut == 'Rejetée' %} rejete
+            {% elif demande.statut == 'Demande annulée' %} annuler
+            {% endif %}">
+            {{ demande.statut }}
+        </span>
+    </p>
+</div>
+{% endif %}

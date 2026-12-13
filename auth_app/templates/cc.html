@@ -1,0 +1,158 @@
+   {% extends "base.html" %}
+   {% load static %}
+
+   {% block head %}
+ <link rel="stylesheet" href="{% static 'css/liste_utilisateurs.css' %}">
+ <link rel="stylesheet" href="{% static 'css/modal.css' %}?v={{ timestamp }}">
+
+ 
+ {% endblock %}
+ 
+{% block content %}
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<h2>Liste des utilisateurs</h2>
+
+
+<div class="top-bar">
+ <div class="search-bar">
+    
+  <form method="GET" class="search-form">
+    <input type="text" name="Rechercher" placeholder="Rechercher   ">
+    <button type="submit">Rechercher</button>
+  </form>
+  
+   <p><a onclick="ouvrirModal('{{ p.id }}')" class="ajouter "><img src="{% static 'images/add-user.png' %}" alt="add-user"></a></p>
+ </div>
+</div>
+
+<table border="1">
+<tr>
+   
+    <th>N°</th>
+    <th>Nom complet</th>
+    <th>Poste</th>
+    <th>Service</th>
+    <th>Manager</th>
+    <th>Email</th>
+    <th>Rôle</th>
+    <th colspan="2">Actions</th>
+</tr>
+
+{% for p in profils %}
+<tr>
+    
+   <td>{{p.id}}</td>
+    <td>{{ p.user.first_name }} {{ p.user.last_name }}</td>
+    <td>{{ p.poste }}</td>
+    <td>{{ p.service }}</td>
+    <td>
+        {% if p.manager %}
+            {{ p.manager.first_name }} {{ p.manager.last_name }}
+        {% else %}
+            -
+        {% endif %}
+    </td>
+    <td>{{ p.user.email }}</td>
+    <td>{{ p.role }}</td>
+    <td>
+        <a href="{% url 'modifier_utilisateur' user_id=p.user.id %}" class="btn-icon">
+         <img src="{% static 'images/modifier.png' %}" alt="modifier">
+        </a>
+         <a href="#" onclick="ouvrirModal('{{ p.id }}','supprimer')" class="btn-icon">
+          <img src="{% static 'images/supprimer.png' %}" alt="supprimer">
+        </a>
+    </td>
+     <td>
+         <a href="#" onclick="ouvrirModal('{{ p.id }}'); return false;" class="btn-icon">
+            <img src="{% static 'images/detail.png' %}" alt="Voir détails">
+        </a>
+     </td>
+</tr>
+{% endfor %}
+</table>
+
+<div id="modal" >
+    
+    
+    <div id="contenuModal">
+        <span class="closeBtn" onclick="fermerModal()" style="cursor:pointer;">X</span>
+         <h3>Ajouter un utilisateur</h3>
+         {% if form.nom.errors %}
+          <div style="color:red; font-weight:bold; margin-bottom:10px;">
+            {% for error in form.nom.errors %}
+              {{ error }}
+            {% endfor %}
+          </div>
+{% endif %}
+
+        <form method="POST" action="{% url 'ajouter_utilisateur' %}">
+            {% csrf_token %}
+              <label for="last_name ">Nom *</label>
+          {{ form.last_name }}
+              {% for error in form.last_name.errors %}
+                <span class="error-text"style="color:red;">{{ error }}</span>
+              {% endfor %}
+          <label for="first_name.">Prénom*</label>
+          {{ form.first_name }}
+            {% for error in form.first_name.errors %}
+                <span class="error-text"style="color:red;">{{ error }}</span>
+              {% endfor %}
+          <label for="email">Email *</label>
+          {{ form.email }}
+           {% for error in form.email.errors %}
+                <span class="error-text"style="color:red;">{{ error }}</span>
+              {% endfor %}
+
+          <label for="poste">Poste *</label>
+          {{ form.poste }}
+          {% for error in form.poste.errors %}
+                <span class="error-text"style="color:red;">{{ error }}</span>
+              {% endfor %}
+
+          <label for="role">Rôle *</label>
+          {{ form.role }}
+
+          <label for="service">Service *</label>
+          {{ form.service }}
+
+          <label for="manager">Manager</label>
+          {{ form.manager }}
+
+          <label for="password1">Mot de passe *</label>
+          {{ form.password1 }}
+
+          <label for="password2">Confirmer mot de passe *</label>
+          {{ form.password2 }}
+          <label for="solde_actuel">Solde actuel *</label>
+          {{ form.solde_actuel }}
+
+         <button type="submit">Ajouter</button>
+      
+    
+    </div>
+
+</div>
+ 
+<script>
+function ouvrirModal() {
+    document.getElementById("modal").style.display = "block";
+}
+
+function fermerModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+{% if form.errors %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("modal").style.display = "block";
+    });
+</script>
+{% endif %}
+{% endblock %}

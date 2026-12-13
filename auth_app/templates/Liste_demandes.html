@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+   {% block head %}
+ <link rel="stylesheet" href="{% static 'css/Mesdemandes.css' %}?v={{ timestamp }}">
+  <link rel="stylesheet" href="{% static 'css/modal.css' %}?v={{ timestamp }}">
+
+
+
+ {% endblock %}
+
+ {% block content %}
+ {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+ {% if role == 'manager' %}
+  <h2>Liste des demandes du service</h2>
+  {% else %}
+    <h2>Liste des demandes </h2>
+  {% endif %}
+    {% if role == 'managerRH' or role == 'RH'%}
+  <div class="top-bar">
+   <div class="search-bar">
+     <form method="GET" class="search-form">
+     <input type="text" name="Rechercher" placeholder="Rechercher par service ou par poste "class="search-input">
+     
+     </form>
+  </div>
+  </div>
+ {% endif %}
+ <div class="table-wrapper">
+ <table border="1">
+    <tr>
+        <th>N°</th>
+        
+          <th>NomPrénom</th>
+          <th>Poste</th>
+       
+        <th>Date de début</th>
+        <th>Date de fin</th>
+        <th>Nombre de jours</th>
+        <th>type</th>
+        <th>Statut</th>
+        <th>Date de dépôt</th>
+        <th>Pièce jointe</th>
+
+        <th colspan="2">Actions</th>
+        
+
+    </tr>
+    {% for num, d in demandes %}
+    <tr>
+        <td>{{ forloop.revcounter }}</td>
+       
+           <td>{{ d.employe.last_name }} {{ d.employe.first_name }}</td>
+           <td>{{ d.employe.profile.poste }}</td>
+       
+        <td>{{d.date_debut|date:"d/m/Y " }}{{ d.session_debut }}</td>
+        <td>{{d.date_fin|date:"d/m/Y " }}{{ d.session_fin }}</td>
+        <td>{{d.nbre_jour|floatformat:"g"}}</td>
+        <td>{{d.type_conges}}</td>
+        <td>
+           <span class="statut 
+               {% if d.statut == 'En attente de validation' %} attente
+               {% elif d.statut == 'En cours de validation' %} encours
+               {% elif d.statut == 'Approuvée par le manager' %} approuvema
+               {% elif d.statut == 'Approuvée' %} approuve
+               {% elif d.statut == 'Rejetée' %} rejete
+               {% elif d.statut == 'Demande annulée' %} annuler
+               {% elif d.statut == 'En attente de validation (dérogation)' %} attente
+               {% endif %}">
+              {{ d.statut }}
+           </span>
+         </td>
+         <td>{{ d.date_creation|date:"d/m/Y H:i" }}</td>
+         <td>
+             {% if d.piece_jointe %}
+                 <a href="{{ d.piece_jointe.url }}" target="_blank">Voir pièce jointe</a>
+             {% else %}
+                Pas de fichier
+             {% endif %}
+         </td>
+          <td>
+          <div class="actions-inline">
+           {% if role == 'manager' %}
+              
+              {% if d.statut != 'Approuvée par le manager' and d.statut != 'Approuvée' and d.statut != 'Rejetée'  and d.statut != 'Demande annulée' %}
+                 <a onclick="ouvrirModal('{{ d.id }}','valider')" class="btn-icon ">
+                   <img src="{% static 'images/mark.png' %}" alt="accepté">
+                 </a>
+
+                  <a onclick="ouvrirModal('{{ d.id }}','refuser')" class="btn-icon ">
+                   <img src="{% static 'images/reject.png' %}" alt="refusé">
+                 </a>
+              {% endif %}
+
+           {% elif role == 'RH' or role == 'managerRH'%}
+
+               {% if  d.statut != 'Rejetée' and d.statut != 'Approuvée' and d.statut != 'En attente de validation' and d.statut != 'En attente de validation (dérogation)' and d.statut != 'En cours de validation' and d.statut != 'Demande annulée' %}
+                  <a onclick="ouvrirModal('{{ d.id }}','valider')" class="btn-icon ">
+                   <img src="{% static 'images/mark.png' %}" alt="accepté">
+                   </a>
+
+                  <a onclick="ouvrirModal('{{ d.id }}','refuser')" class="btn-icon ">
+                    <img src="{% static 'images/reject.png' %}" alt="refusé">
+                  </a>
+                {% endif %}
+           {% endif %}
+          </div>
+         </td>
+       
+           <td>
+             <a onclick="ouvrirModal('{{ d.id }}')" class="btn-icon">
+                  <img src="{% static 'images/detail.png' %}" alt="Voir détails">
+             </a>
+           </td>
+    </tr>
+  {% empty %}
+        
+      <tr>
+           <td colspan="12" style="text-align:center">Aucune demande trouvée.</td>
+    </tr>
+  {% endfor %}
+ </table>
+ </div>
+ 
+<div id="modal" >
+    
+    <span class="closeBtn" onclick="fermerModal()" style="cursor:pointer;">X</span>
+    
+    <div id="contenuModal">
+      <div class="info_demande"></div>
+    
+    </div>
+
+</div>
+
+
+<script>
+
+  
+function ouvrirModal(id, action=null){
+     url = `/ouvrir_demande/${id}/`;
+    if(action) url += action + '/';
+
+    fetch(url)
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById("contenuModal").innerHTML = data;
+        document.getElementById("modal").style.display = "block";
+        
+    });
+}
+
+
+function fermerModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+
+</script>
+ 
+ {% endblock %}
+
+
+ 
+ 

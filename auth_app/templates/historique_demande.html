@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+ {% block head %}
+ <link rel="stylesheet" href="{% static 'css/historique_demande.css' %}?v={{ timestamp }}">
+   <link rel="stylesheet" href="{% static 'css/modal.css' %}?v={{ timestamp }}">
+
+
+
+ {% endblock %}
+{% block content %}
+ {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<h2>Mes demandes </h2>
+
+ <table border="1">
+    <tr>
+        <th>N°</th>
+        <th>Date de début</th>
+        <th>Date de fin</th>
+        <th>Nombre de jours</th>
+        <th>type</th>
+        <th>Statut</th>
+        <th>Date de dépôt</th>
+        <th>Pièce jointe</th>
+
+        <th colspan="2">Actions</th>
+        
+
+    </tr>
+    {% for num,d in demandes %}
+    <tr>
+        <td>{{ forloop.revcounter }}</td>
+        <td> {{d.date_debut|date:"d/m/Y "}}{{ d.session_debut }}</td>
+        <td>{{d.date_fin|date:"d/m/Y "}}{{ d.session_fin }}</td>
+        <td>{{d.nbre_jour|floatformat:"g"}}</td>
+        <td>{{d.type_conges}}</td>
+        
+        <td>
+           <span class="statut 
+               {% if d.statut == 'En attente de validation' %} attente
+               {% elif d.statut == 'En cours de validation' %} encours
+               {% elif d.statut == 'Approuvée par le manager' %} approuvema
+               {% elif d.statut == 'Approuvée' %} approuve
+               {% elif d.statut == 'Rejetée' %} rejete
+               {% elif d.statut == 'Demande annulée' %} annuler
+               {% elif d.statut == 'En attente de validation (dérogation)' %} attente
+               {% endif %}">
+              {{ d.statut }}
+           </span>
+         </td>
+         <td>{{ d.date_creation|date:"d/m/Y H:i" }}</td>
+         <td>
+             {% if d.piece_jointe %}
+                 <a href="{{ d.piece_jointe.url }}" target="_blank">Voir pièce jointe</a>
+             {% else %}
+                Pas de fichier
+             {% endif %}
+         </td>
+          <td>
+          {% if d.statut == 'En attente de validation' or d.statut == 'En attente de validation (dérogation)' %}
+         <a onclick="ouvrirModal('{{ d.id }}','modifier')"  class="btn-icon" >
+            <img src="{% static 'images/modifier1.png' %}" alt="modifier">
+         </a>
+
+          <a onclick="ouvrirModal('{{ d.id }}','supprimer')"  class="btn-icon">
+            <img src="{% static 'images/delete.png' %}" alt="supprimer">
+          </a>
+          
+
+           {% endif %}
+         </td>
+       
+           <td>
+             <a onclick="ouvrirModal('{{ d.id }}')" class="btn-icon">
+                  <img src="{% static 'images/detail.png' %}" alt="Voir détails">
+             </a>
+           </td>
+    </tr>
+  {% empty %}
+        
+      <tr>
+           <td colspan="12" style="text-align:center">Aucune demande trouvée.</td>
+    </tr>
+  {% endfor %}
+ </table>
+ 
+<div id="modal" >
+    
+    <span class="closeBtn" onclick="fermerModal()" style="cursor:pointer;">X</span>
+    
+    <div id="contenuModal">
+       <div class="info_demande"></div>
+    </div>
+
+</div>
+
+ 
+<script>
+function ouvrirModal(id, action = null) {
+    let url = `/supp_modif_demande/${id}/`;
+    if (action) url += action + '/';
+
+    fetch(url)
+    .then(r => r.text())
+    .then(html => {
+        document.getElementById("contenuModal").innerHTML = html;
+        document.getElementById("modal").style.display = "block";
+
+        const dateDebut    = document.getElementById('date_debut');
+        const dateFin      = document.getElementById('date_fin');
+        const nombreJours  = document.getElementById('nombre_jours');
+        const sessionDebut = document.getElementById('session_debut');
+        const sessionFin   = document.getElementById('session_fin');
+
+        function calculerJours() {
+            if (!dateDebut.value || !dateFin.value) return;
+
+            const debut = new Date(dateDebut.value);
+            const fin   = new Date(dateFin.value);
+            let total = Math.ceil((fin - debut) / (1000 * 60 * 60 * 24)) + 1;
+
+            if (sessionDebut.value === "apres_midi") total -= 0.5;
+            if (sessionFin.value   === "matin")      total -= 0.5;
+
+            if (debut.getTime() === fin.getTime() &&
+                sessionDebut.value === "apres_midi"  &&
+                sessionFin.value   === "matin") {
+                nombreJours.value = 0;
+                return;
+            }
+
+            nombreJours.value = total > 0 ? total : 0;
+        }
+
+        [dateDebut, dateFin, sessionDebut, sessionFin].forEach(el => {
+            el.addEventListener('change', calculerJours);
+        });
+    });
+}
+
+function fermerModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+document.addEventListener("submit", function(e) {
+    if (e.target.id !== "form-demande") return;
+    e.preventDefault();
+
+    fetch(e.target.action, {
+        method: "POST",
+        body: new FormData(e.target),
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect_url;
+        } else {
+            document.getElementById("contenuModal").innerHTML = data.html;
+        }
+    })
+    .catch(err => console.error("Erreur :", err));
+});
+</script>
+ 
+{% endblock %}

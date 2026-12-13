@@ -1,0 +1,11 @@
+
+<form method="post" action="{% url 'desactiver_compte' id=profil.id  %}" class="delete-box">
+    {% csrf_token %}
+    <p class="delete-text">
+        Voulez-vous vraiment désactiver le compte de  {{ profil.user.last_name }} {{ profil.user.first_name }} ?
+    </p>
+    <button type="submit" class="btn-delete">Confirmer</button>
+    <a href="{% url 'liste_utilisateurs' %}">
+        <button type="button" class="btn-back">Annuler</button>
+    </a>
+</form>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+ 
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/modifier_utilisateur.css' %}">
+{% endblock %}
+ {% block content %}
+<div class="container" >
+
+    <h2>Modifier Utilisateur</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="form-section" >
+          
+          <label for="solde_actuel">Solde actuel </label>
+          {{ form.solde_actuel }}
+
+            <label for="first_name">{{ form.first_name.label }}</label>
+            {{ form.first_name }}
+
+            <label for="last_name">{{ form.last_name.label }}</label>
+            {{ form.last_name }}
+
+            <label for="email">{{ form.email.label }}</label>
+            {{ form.email }}
+
+            <label for="password1">{{ form.password1.label }} </label><small style="color: rgb(37, 20, 123);font-weight: bold; display: block; margin-bottom: 10px;">
+              (Laisser vide pour ne pas changer)
+            </small>
+            {{ form.password1 }}
+
+            <label for="password2">{{ form.password2.label }}</label>
+            {{ form.password2 }}
+         
+            <label for="poste">{{ form.poste.label }}</label>
+            {{ form.poste }}
+
+            <label for="role">{{ form.role.label }}</label>
+            {{ form.role }}
+
+            <label for="service">{{ form.service.label }}</label>
+            {{ form.service }}
+
+            <label for="manager">{{ form.manager.label }}</label>
+            {{ form.manager }}
+            
+            <div class="button-group">
+              <button type="submit" class="btn_modifier" >Modifier</button>
+              <a href="{% url 'liste_utilisateurs' %}" class="btn_annuler">Annuler</a>
+            </div>
+         </div>
+    </form>
+</div>
+ {% endblock %}

@@ -1,0 +1,124 @@
+   {% extends "base.html" %}
+   {% load static %}
+
+   {% block head %}
+ <link rel="stylesheet" href="{% static 'css/liste_utilisateurs.css' %}">
+ <link rel="stylesheet" href="{% static 'css/modal.css' %}?v={{ timestamp }}">
+
+ 
+ {% endblock %}
+ 
+{% block content %}
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<h2>Liste des utilisateurs</h2>
+
+
+<div class="top-bar">
+ <div class="search-bar">
+    
+  <form method="GET" class="search-form">
+    <input type="text" name="Rechercher" placeholder="Rechercher "class="search-input">
+  </form>
+  
+   <p><a href="{%  url 'ajouter_utilisateur' %}" class=""><img src="{% static 'images/user.png' %}" alt="add-user"></a></p>
+ </div>
+</div>
+
+<table border="1">
+<tr>
+   
+    <th>N°</th>
+    <th>Nom complet</th>
+    <th>Poste</th>
+    <th>Service</th>
+    <th>Manager</th>
+    <th>Email</th>
+    <th>Rôle</th>
+    <th colspan="3">Actions</th>
+   
+</tr>
+
+{% for num, p in profils %}
+<tr>
+    
+   <td>{{forloop.revcounter}}</td>
+    <td>{{ p.user.first_name }} {{ p.user.last_name }}</td>
+    <td>{{ p.poste }}</td>
+    <td>{{ p.service }}</td>
+    <td>
+        {% if p.manager %}
+            {{ p.manager.first_name }} {{ p.manager.last_name }}- {{ p.manager.profile.service }}
+        {% else %}
+            -
+        {% endif %}
+    </td>
+    <td>{{ p.user.email }}</td>
+    <td>{{ p.role }}</td>
+    <td>
+        <a href="{% url 'modifier_utilisateur' user_id=p.user.id %}" class="btn-icon">
+         <img src="{% static 'images/modifier.png' %}" alt="modifier">
+        </a>
+         <a href="#" onclick="ouvrirModal('{{ p.id }}','supprimer')" class="btn-icon">
+          <img src="{% static 'images/supprimer.png' %}" alt="supprimer">
+        </a>
+        
+    </td>
+    <td>
+      <form method="POST" action="{% url 'desactiver_compte' id=p.user.id %}">
+    {% csrf_token %}
+    <label class="toggle">
+        <input type="checkbox" onchange="this.form.submit()" 
+               {% if p.user.is_active %}checked{% endif %}> 
+        <span class="slider"></span>
+    </label>
+    
+</form>
+</td>
+     <td>
+         <a href="#" onclick="ouvrirModal('{{ p.id }}'); return false;" class="btn-icon">
+            <img src="{% static 'images/detail.png' %}" alt="Voir détails">
+        </a>
+     </td>
+     
+</tr>
+{% endfor %}
+</table>
+
+<div id="modal">
+  
+  <span class="closeBtn" onclick="fermerModal()" style="cursor: pointer;">X</span>
+   <div id="contenuModal">
+     <div class="info_demande"></div>
+     
+    </div>
+</div>
+
+
+<script>
+function ouvrirModal(id, action=null){
+    let url = `/supprimer_utilisateur/${id}/`;
+    if(action) url += action + '/';
+
+    fetch(url)
+    .then(response => response.text())
+    .then(data => {
+        document.getElementById("contenuModal").innerHTML = data;
+        document.getElementById("modal").style.display = "block";
+        
+    });
+}
+
+function fermerModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+
+
+</script>
+{% endblock %}

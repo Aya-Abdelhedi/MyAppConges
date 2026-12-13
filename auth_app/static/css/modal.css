@@ -1,0 +1,382 @@
+
+#modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 520px;
+    max-width: 90%;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    padding: 35px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+
+#modal .closeBtn {
+    float: right;
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: bold;
+    color: #555;
+}
+#modal .closeBtn:hover {
+    color: #e74c3c;
+}
+
+
+#contenuModal .modal-actions {
+    margin-top: 20px;
+    text-align: right;
+}
+#contenuModal .modal-actions button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 5px;
+    margin-left: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+#contenuModal .approve { background: #FFC107; color: #fff; }
+#contenuModal .approve:hover { background: #FFB300; }
+#contenuModal .reject { background: #f44336; color: #fff; }
+#contenuModal .reject:hover { background: #d32f2f; }
+#contenuModal .cancel { background: #ccc; color: #333; }
+#contenuModal .cancel:hover { background: #bbb; }
+
+#contenuModal p {
+    margin-bottom: 20px;
+}
+
+.info_demande p {
+    margin: 0 0 20px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 14px 18px;
+    transition: all 0.4s ease;
+    color: #232351;
+}
+
+
+.users-box {
+    display: flex;
+    align-items: center;
+    gap: 3px; 
+}
+.nom {
+   font-size: 19px;
+    font-weight: 600;
+    color: #222;
+   position: relative;
+    top: 9px;
+    
+}
+.user-demande{
+ width: 40px;
+    height: 40px;
+    background: #c300f4;
+    color: white;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+}
+
+
+.type-valeur {
+    background-color: #007bff; 
+    color: #fff;                
+    padding: 2px 6px;           
+    border-radius: 4px;         
+    font-weight: 500;           
+    font-size: 13px;           
+}
+
+
+.date_debut, .date_fin, .jours {
+    font-weight: 500;
+    font-size: 13px;
+}
+.jours{
+   display: flex;
+    flex-direction: column;  
+    justify-content: flex-end; 
+    align-items: center;      
+    height: 40px;           
+    font-size: 13px;
+    text-align: center;
+}
+
+
+
+.ligne {
+    display: flex;
+    align-items: center;  /* important */
+    gap: 0;               /* supprimer le gap */
+    background-color: #e0f0ff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+
+.ligne p {
+    flex: 1;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    color: #333;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+    margin-bottom: 0;
+}
+
+
+.ligne p:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+
+.ligne p strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #007bff;
+    margin-bottom: 3px;
+    margin-right: 5px; 
+}
+
+.jours-separator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.jours-line {
+    width: 100%;       
+    height: 2px;
+    background: #007bff;
+    margin: 0 -1px;     
+}
+
+.jours-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #007bff;
+    white-space: nowrap;
+    margin-top: -22px; 
+}
+
+
+.planning {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.planning a {
+    margin-left: auto; 
+    white-space: nowrap; 
+    color: #007bff;
+    font-weight: 500;
+}
+.info_demande form { 
+    display:inline-block; 
+    margin-top: 10px;
+    margin-right: 2px;
+     
+}
+.info_demande .form-actions {
+    text-align: right;       
+}
+.statut-valeur {
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #fff;
+    
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;  
+}
+
+
+.statut-valeur.attente { background-color: #FFC107; }       
+.statut-valeur.encours { background-color: blue; }       
+.statut-valeur.approuvema {background-color: purple; }   
+.statut-valeur.approuve {  background-color: green;}      
+.statut-valeur.rejete { background-color: red;} 
+.statut-valeur.annuler { background-color: rgb(236, 110, 7);} 
+
+
+
+.container h2{
+     color: #2a7ce8;
+     background-color: #ffffff;
+}
+.container 
+form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #5996eb; 
+    font-size: 15px;
+    font-family: 'Georgia', serif;
+
+}
+.container
+form input:not([type="file"]):not([type="checkbox"]),
+form select{
+    width: 89%;
+    padding: 7px 18px;                  
+    margin-bottom: 20px;               
+    border: 2px solid #cbd5e1;          
+    border-radius: 12px;                
+    font-size: 16px;
+    color: #1f2937;                       
+    background: #f8fafc;                
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); 
+    outline: none;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+
+
+}
+
+.container
+form input:not([type="file"]):not([type="checkbox"]),
+form select {
+    border-color: #a9c7f9;                
+    background: #f0f9ff;                  
+    box-shadow: 0 0 8px rgba(59,130,246,0.3);
+    margin-bottom: 3px;
+}
+
+
+.container
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;  
+    gap: 10px;                  
+    margin-top: 20px;
+}
+.container.form-buttons button {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #a6c5ee, #d0d3d8); 
+    color: #070707;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.container.form-buttons button:hover {
+    background: linear-gradient(135deg, #8fb1e0, #c0c3c8);
+}
+
+.container
+.form-buttons .btn_annuler {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #e0e3ea, #cfd3dc); 
+    color: #070707;
+    font-weight: bold;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.form-buttons .btn_annuler:hover {
+    background: linear-gradient(135deg, #d0d3da, #bfc3cc);
+}
+.file-field br {
+    display: none;
+}
+
+.file-field {
+    margin-bottom: 15px;
+}
+
+
+.file-field a,
+.file-field input[type="checkbox"],
+.file-field label[for="piece_jointe-clear_id"] {
+    display: inline ;
+    vertical-align: middle;
+}
+
+.file-field input[type="checkbox"] {
+    width: auto;
+    box-shadow: none ;
+    margin: 0 5px ;
+    padding: 0 ;
+}
+
+.file-field label[for="piece_jointe-clear_id"] {
+    color: #c0392b;
+    font-weight: bold;
+    font-size: 14px;
+    margin-left: 4px;
+}
+input, select, textarea {
+    width: 80%;
+    padding: 0px;
+    border-radius: 5px;
+    border-color: #a9c7f9;                
+    background: #f0f9ff;                  
+    box-shadow: 0 0 8px rgba(59,130,246,0.3);
+  
+}
+.infos_utilisateur { margin: 0 0 20px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 14px 18px;
+    transition: all 0.4s ease;
+    color: #232351;
+}
+
+.user-profil {
+  width: 70px;
+  height: 70px;
+  background: #f4b400;
+  color: white;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid #fff;
+}
+.user-email{
+    margin-top: 16px;
+}
+
+.messages li.error {
+ 
+  color:red;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+
+
+

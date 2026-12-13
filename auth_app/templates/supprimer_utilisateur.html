@@ -1,0 +1,55 @@
+{% if action == 'supprimer' %}
+
+<form method="post" action="{% url 'supprimer_utilisateur_action' id=profil.id action='supprimer' %}" class="delete-box">
+    {% csrf_token %}
+    <p class="delete-text">
+        Voulez-vous vraiment supprimer {{ profil.user.last_name }} {{ profil.user.first_name }} ?
+    </p>
+    <button type="submit" class="btn-delete">Confirmer</button>
+    <a href="{% url 'liste_utilisateurs' %}">
+        <button type="button" class="btn-back">Annuler</button>
+    </a>
+</form>
+
+{% else %}
+<div class="user-box">
+    <div class="user-profil">
+        {{ profil.user.first_name|slice:":1" }}{{ profil.user.last_name|slice:":1" }}
+    </div>
+
+    <h2 class="user-name">{{ profil.user.last_name }} {{ profil.user.first_name }}</h2>
+    
+
+    <div class="user-info">
+        <div>
+            <h3>{{ profil.poste }}</h3>
+            <span>Poste</span>
+        </div>
+        <div>
+            <h3>{{ profil.role }}</h3>
+            <span>Rôle</span>
+        </div>
+        <div>
+            <h3>
+
+             {% if profil.manager %}
+              {{ profil.manager.last_name }} {{ profil.manager.first_name }}
+             {% else %}
+              _
+             {% endif %}
+            </h3>
+            <span>Manager</span>
+        </div>
+        <div>
+            <h3>{{ profil.service }}</h3>
+            <span>Service</span>
+        </div>
+    </div>
+    
+    <div>
+    <p class="user-email"><span>Email</span> : {{ user.email }}</p>
+    </div>
+    
+</div>
+
+{% endif %}

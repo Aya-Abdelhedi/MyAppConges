@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+
+   {% block head %}
+ <link rel="stylesheet" href="{% static 'css/typeconge.css' %}?v={{ timestamp }}">
+ 
+
+ {% endblock %}
+ 
+ {% block content %}
+ {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+ <h2>Types de congés</h2>
+
+     
+    <a onclick="ouvrirModal('{{ t.id }}')" class="ajouter ">
+        <img src="{% static 'images/add.png' %}" alt="ajouter">
+    </a>
+ <table border="1" class="table-types">
+    <tr>
+
+    <th>ID</th>
+    <th>Nom du type </th>
+    <th colspan="2">Action</th>
+
+
+    </tr>
+    {% for num,t in types %}
+    <tr>
+        <td>{{forloop.revcounter}}</td>
+        <td>{{t.nom}}</td>
+        <td>
+             <a href="{% url 'supprimer_type_conge' t.id %}" class="btn-icon"onclick="return confirm('Voulez-vous vraiment supprimer ce type de congé ?')">
+               <img src="{% static 'images/supprimer.png' %}" alt="supprimer">
+             </a>
+        </td>
+    </tr>
+    {% endfor %}
+ </table>
+  
+<div id="modal" >
+    
+    
+    <div id="contenuModal">
+        <span class="closeBtn" onclick="fermerModal()" style="cursor:pointer;">X</span>
+         <h3>Ajouter un type de congé</h3>
+         {% if form.nom.errors %}
+          <div style="color:red; font-weight:bold; margin-bottom:10px;">
+            {% for error in form.nom.errors %}
+              {{ error }}
+            {% endfor %}
+          </div>
+{% endif %}
+
+        <form method="POST" action="{% url 'ajouter_type_conge' %}">
+            {% csrf_token %}
+            {{ form.nom }}
+
+            <br><br>
+            <button type="submit">Ajouter</button>
+      
+    
+    </div>
+
+</div>
+ 
+<script>
+function ouvrirModal() {
+    document.getElementById("modal").style.display = "block";
+}
+
+function fermerModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+{% if form.errors %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("modal").style.display = "block";
+    });
+</script>
+{% endif %}
+ {% endblock %}
