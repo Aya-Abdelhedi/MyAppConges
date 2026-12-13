@@ -1,17 +1,21 @@
+
 {% extends "base.html" %}
 {% load static %}
 
-  {% block head %}
+{% block head %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
     <link rel="stylesheet" href="{% static 'css/calendrier.css' %}">
-  {% endblock %}
+{% endblock %}
 
-   {% block content %}
+{% block content %}
 
-      <div class="calendar-page">
+<div class="calendar-page">
+
     <h2 class="calendar-title">Calendrier global</h2>
 
     <div class="calendar-filters">
+
+        <!-- Type d'affichage -->
         <div class="filter-box">
             <label for="viewSelect">Type d'affichage</label>
             <select id="viewSelect">
@@ -21,54 +25,84 @@
             </select>
         </div>
 
+        <!-- Filtre par service -->
         <div class="filter-box">
             <label for="serviceSelect">Service</label>
             <select id="serviceSelect">
                 <option value="">Tous</option>
-                <option value="MOA Banque de detail">MOA Banque de detail</option>
-                <option value="MOA International">MOA International</option>
-                <option value="MOA Risque">MOA Risque</option>
-                <option value="MOA Moyen de paiement">MOA Moyen de paiement</option>
-                <option value="MOA Comptabilité">MOA Comptabilité</option>
-                <option value="DATA">DATA</option>
-                <option value="RH">RH</option>
+                <option value="Direction Générale">Direction Générale</option>
+                <option value="Ressources Humaines">Ressources Humaines</option>
+                <option value="Informatique">Informatique</option>
+                <option value="Comptabilité et Finance">Comptabilité et Finance</option>
+                <option value="Administration">Administration</option>
+                <option value="Commercial et Ventes">Commercial et Ventes</option>
+                <option value="Marketing et Communication">Marketing et Communication</option>
+                <option value="Juridique">Juridique</option>
+                <option value="Logistique et Achats">Logistique et Achats</option>
+                <option value="Production et Opérations">Production et Opérations</option>
+                <option value="Service Client">Service Client</option>
+                <option value="Autre">Autre</option>
             </select>
         </div>
+
     </div>
 
+    <!-- Calendrier -->
     <div class="calendar-card">
         <div id="calendar"></div>
     </div>
-</div>
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
     const calendarEl = document.getElementById("calendar");
     const viewSelect = document.getElementById("viewSelect");
     const serviceSelect = document.getElementById("serviceSelect");
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
+
         initialView: "dayGridMonth",
         locale: "fr",
+
+        // Chargement des événements
         events: function(fetchInfo, successCallback, failureCallback) {
+
             const service = serviceSelect.value;
 
-            fetch(`/events_toutesdemandes/?service=${service}`)
-                .then(response => response.json())
+            const params = new URLSearchParams({
+                service: service
+            });
+
+            fetch(`/events_toutesdemandes/?${params.toString()}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Erreur lors du chargement des événements");
+                    }
+                    return response.json();
+                })
                 .then(data => successCallback(data))
                 .catch(error => failureCallback(error));
         }
+
     });
 
     calendar.render();
 
+    // Changement de la vue : mois, semaine ou jour
     viewSelect.addEventListener("change", function () {
         calendar.changeView(this.value);
     });
+
+    // Filtrage par service
     serviceSelect.addEventListener("change", function () {
         calendar.refetchEvents();
     });
+
 });
-    </script>
-   {% endblock %}
+</script>
+
+{% endblock %}

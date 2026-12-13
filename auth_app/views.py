@@ -790,8 +790,6 @@ def events_demande(request):
         "Paternité": "#8b5cf6",
         "Exceptionnel": "#f59e0b",
         "Formation": "#06b6d4",
-        "Mission BIAT": "#14b8a6",
-        "Mission Value": "#6366f1",
         "Mission à l'étranger": "#84cc16",
         "Mission en Tunisie": "#f97316",
     }
@@ -813,10 +811,11 @@ def events_demande(request):
 def voir_planningRH(request):
  return render (request,'calendrierRH.html')
 
+
 def events_toutesdemandes(request):
     role = request.user.profile.role
     service = request.GET.get('service')
-    
+
     couleurs = {
         "Télétravail": "#3b82f6",
         "Annuel": "#22c55e",
@@ -825,35 +824,45 @@ def events_toutesdemandes(request):
         "Paternité": "#8b5cf6",
         "Exceptionnel": "#f59e0b",
         "Formation": "#06b6d4",
-        "Mission BIAT": "#14b8a6",
-        "Mission Value": "#6366f1",
         "Mission à l'étranger": "#84cc16",
         "Mission en Tunisie": "#f97316",
     }
 
-    events =[]
-    if role in['RH','managerRH'] :       
-      demande=DemandeConge.objects.filter(statut="Approuvée")
-      
-      if service:
-            demande = demande.filter(employe__profile__service=service)
-      
-      for d in demande :
-            type_conge = str(d.type_conges).strip()
+    events = []
+
+    if role in ['RH', 'managerRH']:
+
+        demande = DemandeConge.objects.filter(
+            statut="Approuvée",
+            type_conges__in=TypeConge.objects.values_list('id', flat=True)
+        ).select_related('employe', 'type_conges')
+
+        if service:
+            demande = demande.filter(
+                employe__profile__service=service
+            )
+
+        for d in demande:
+            type_conge = d.type_conges.nom.strip()
             couleur = couleurs.get(type_conge, "#64748b")
+
             events.append({
-              "title": f"{d.employe.first_name} {d.employe.last_name} - {d.type_conges}",
-              "start":d.date_debut.strftime("%Y-%m-%d"),
-              "end": (d.date_fin + timedelta(days=1)).strftime("%Y-%m-%d"),
-              "backgroundColor": couleur,
-             "borderColor": couleur,
-             "textColor": "#ffffff",
-        })
+                "title": f"{d.employe.first_name} {d.employe.last_name} - {type_conge}",
+                "start": d.date_debut.strftime("%Y-%m-%d"),
+                "end": (d.date_fin + timedelta(days=1)).strftime("%Y-%m-%d"),
+                "backgroundColor": couleur,
+                "borderColor": couleur,
+                "textColor": "#ffffff",
+            })
+
     return JsonResponse(events, safe=False)
+
 
  
+
 def events_demandesmanager(request):
     role = request.user.profile.role
+
     couleurs = {
         "Télétravail": "#3b82f6",
         "Annuel": "#22c55e",
@@ -862,28 +871,34 @@ def events_demandesmanager(request):
         "Paternité": "#8b5cf6",
         "Exceptionnel": "#f59e0b",
         "Formation": "#06b6d4",
-        "Mission BIAT": "#14b8a6",
-        "Mission Value": "#6366f1",
         "Mission à l'étranger": "#84cc16",
         "Mission en Tunisie": "#f97316",
     }
-    events =[]
-    if role in['manager','managerRH'] :       
-      demande=DemandeConge.objects.filter(manager=request.user,statut="Approuvée")
-     
-      
-      for d in demande :
-          type_conge = str(d.type_conges).strip()
-          couleur = couleurs.get(type_conge, "#64748b")
-          events.append({
-              "title": f"{d.employe.first_name} {d.employe.last_name} - {d.type_conges}",
-              "start":d.date_debut.strftime("%Y-%m-%d"),
-              "end": (d.date_fin + timedelta(days=1)).strftime("%Y-%m-%d"),
-              "backgroundColor": couleur,
-             "borderColor": couleur,
-             "textColor": "#ffffff",
-        })
+
+    events = []
+
+    if role in ['manager', 'managerRH']:
+        demande = DemandeConge.objects.filter(
+            manager=request.user,
+            statut="Approuvée",
+            type_conges__in=TypeConge.objects.values_list('id', flat=True)
+        ).select_related('employe', 'type_conges')
+
+        for d in demande:
+            type_conge = d.type_conges.nom.strip()
+            couleur = couleurs.get(type_conge, "#64748b")
+
+            events.append({
+                "title": f"{d.employe.first_name} {d.employe.last_name} - {type_conge}",
+                "start": d.date_debut.strftime("%Y-%m-%d"),
+                "end": (d.date_fin + timedelta(days=1)).strftime("%Y-%m-%d"),
+                "backgroundColor": couleur,
+                "borderColor": couleur,
+                "textColor": "#ffffff",
+            })
+
     return JsonResponse(events, safe=False)
+
  
 def voir_planning_manager(request):
  return render (request,'calendrier_manager.html')
